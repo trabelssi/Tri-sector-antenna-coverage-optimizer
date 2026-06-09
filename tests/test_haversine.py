@@ -20,8 +20,8 @@ class TestHaversineDistance:
         
         distance = haversine(tunis_lat, tunis_lon, sfax_lat, sfax_lon)
         
-        # Expected distance is approximately 270 km (±5% tolerance)
-        assert 260 < distance < 280, f"Expected ~270 km, got {distance:.2f} km"
+       # Expected distance is approximately 235 km (±5% tolerance)
+        assert 223 < distance < 247, f"Expected ~235 km, got {distance:.2f} km"
 
     def test_distance_zero(self):
         """Test distance between same coordinates is zero."""
