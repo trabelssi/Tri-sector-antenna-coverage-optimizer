@@ -291,7 +291,9 @@ We welcome contributions! Please see [.github/CONTRIBUTING.md](.github/CONTRIBUT
 
 ## Author
 
-**Developed during internship at Tunisie Telecom**
+**Trabelsi Mohamed Amine**
+
+Developed during internship at Tunisie Telecom
 
 This project demonstrates practical application of:
 - Geospatial analysis
