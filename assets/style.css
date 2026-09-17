@@ -1,0 +1,305 @@
+/* Tri-Sector Antenna Coverage Optimizer - Main Stylesheet */
+/* Glassmorphism styles removed - starting fresh for redesign */
+
+/* Import Lucide icons CSS (for icon font if needed) */
+@import url('https://unpkg.com/lucide-static@latest/font/lucide.css');
+
+/* Ensure hero banner sits above */
+.hero-banner {
+    position: relative;
+    z-index: 10;
+    background-color: transparent;
+}
+
+/* Ensure all content cards sit above pattern */
+.glass-card,
+.metric-card-simple {
+    position: relative;
+    z-index: 2;
+}
+
+/* Hide Streamlit's default header/toolbar */
+header[data-testid="stHeader"] {
+    display: none;
+}
+
+/* Hide sidebar collapse button arrow */
+button[data-testid="collapsedControl"] {
+    display: none !important;
+}
+
+/* Remove top padding from sidebar content to push logo/title to extreme top */
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"] {
+    padding-top: 0 !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"] > div:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+/* Fix About card clipping - override negative margin and height constraints */
+section[data-testid="stSidebar"] .st-emotion-cache-orzhg3 {
+    margin-bottom: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+/* Also fix any parent containers that might have height constraints */
+section[data-testid="stSidebar"] .st-emotion-cache-orzhg3 > div {
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+/* Ensure the sidebar itself can accommodate all content */
+section[data-testid="stSidebar"] {
+    overflow-y: auto !important;
+}
+
+/* Custom Header Bar */
+.custom-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    background-color: #0D1117;
+    border-bottom: 1px solid #30363D;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    padding-left: calc(21rem + 2rem); /* Account for sidebar width (21rem default) + padding */
+    z-index: 9999;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.header-logo {
+    height: 45px;
+    width: auto;
+    display: block;
+}
+
+/* Only apply header-title styles inside custom-header */
+.custom-header .header-title {
+    color: #E6EDF3;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0;
+    white-space: nowrap;
+    text-shadow: none !important;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.deploy-button {
+    background-color: #238636;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.deploy-button:hover {
+    background-color: #2ea043;
+}
+
+.user-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #30363D;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #8B949E;
+    font-size: 1rem;
+}
+
+/* Add padding to main content to account for fixed header */
+.main .block-container {
+    padding-top: 20px !important;
+}
+
+/* Also adjust the main content area */
+section[data-testid="stSidebar"] + section {
+    padding-top: 20px;
+}
+
+/* Remove any global h1 text-shadow that might be bleeding through */
+h1 {
+    text-shadow: none !important;
+}
+
+/* Hide the anchor link icon that appears next to headings */
+h1 span[data-testid="stHeaderActionElements"],
+h2 span[data-testid="stHeaderActionElements"],
+h3 span[data-testid="stHeaderActionElements"] {
+    display: none !important;
+}
+
+/* Hero Banner Base Styling (background image injected dynamically in app.py) */
+.hero-banner {
+    padding: 10rem 3rem;
+    text-align: center;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+/* Sidebar navigation button styling - native Streamlit buttons with Material icons */
+div[data-testid="stSidebar"] .stButton button {
+    background-color: transparent !important;
+    border: none !important;
+    color: #8B949E !important;
+    padding: 0.75rem 1rem !important;
+    font-size: 0.95rem !important;
+    text-align: left !important;
+    border-radius: 6px !important;
+    transition: all 0.2s ease !important;
+    font-weight: 400 !important;
+    justify-content: flex-start !important;
+}
+
+div[data-testid="stSidebar"] .stButton button:hover {
+    background-color: rgba(110, 118, 129, 0.1) !important;
+    color: #E6EDF3 !important;
+}
+
+div[data-testid="stSidebar"] .stButton button:focus {
+    box-shadow: none !important;
+}
+
+/* Style for selected/primary buttons (current page) */
+div[data-testid="stSidebar"] .stButton button[kind="primary"],
+div[data-testid="stSidebar"] .stButton button[data-testid="baseButton-primary"] {
+    background-color: rgba(0, 217, 255, 0.15) !important;
+    color: #00D9FF !important;
+    font-weight: 500 !important;
+}
+
+div[data-testid="stSidebar"] .stButton button[kind="primary"]:hover,
+div[data-testid="stSidebar"] .stButton button[data-testid="baseButton-primary"]:hover {
+    background-color: rgba(0, 217, 255, 0.2) !important;
+}
+
+/* Project Overview Card - Teal-tinted highlight box in sidebar */
+.project-overview-card {
+    background: linear-gradient(135deg, 
+        rgba(0, 120, 130, 0.25) 0%, 
+        rgba(0, 90, 110, 0.20) 50%,
+        rgba(0, 120, 130, 0.18) 100%
+    );
+    border: 1px solid rgba(0, 217, 255, 0.4);
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-top: 1rem;
+    box-shadow: 0 4px 12px rgba(0, 217, 255, 0.15), 
+                inset 0 1px 0 rgba(0, 217, 255, 0.1);
+    /* Ensure no clipping - these rules preserve the historical fix */
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+.project-overview-card h4 {
+    color: #00E5FF;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0 0 1rem 0;
+    border-bottom: 1px solid rgba(0, 217, 255, 0.3);
+    padding-bottom: 0.5rem;
+}
+
+.project-overview-card p {
+    color: #E6EDF3;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin: 0.75rem 0;
+}
+
+.project-overview-card p:last-child {
+    margin-bottom: 0;
+}
+
+.project-overview-card strong {
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.project-overview-card em {
+    color: #A0D8E8;
+    font-style: italic;
+}
+
+/* Simplified Metric Cards - Centered with Decorative Glyphs */
+.metric-card-simple {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.7) 100%);
+    border: 1px solid rgba(0, 217, 255, 0.3);
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    box-shadow: 0 0 20px rgba(0, 217, 255, 0.2),
+                0 4px 12px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.metric-card-simple:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 30px rgba(0, 217, 255, 0.4),
+                0 8px 20px rgba(0, 0, 0, 0.4);
+    border-color: rgba(0, 217, 255, 0.5);
+}
+
+.metric-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.metric-glyph {
+    color: rgba(0, 217, 255, 0.4);
+    flex-shrink: 0;
+    transition: color 0.3s ease;
+}
+
+.metric-card-simple:hover .metric-glyph {
+    color: rgba(0, 217, 255, 0.6);
+}
+
+.metric-glyph svg {
+    display: block;
+}
+
+.metric-number {
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: #00D9FF;
+    line-height: 1;
+    text-shadow: 0 0 12px rgba(0, 217, 255, 0.6),
+                 0 0 24px rgba(0, 217, 255, 0.3);
+}
+
+.metric-caption {
+    color: #8B949E;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}

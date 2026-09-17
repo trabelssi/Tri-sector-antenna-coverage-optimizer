@@ -5,9 +5,12 @@ This module provides the CoverageAnalyzer class for analyzing tri-sector antenna
 coverage, calculating interference patterns, and generating interference reports.
 """
 
+import time
+import copy
 import pandas as pd
 from typing import List, Tuple, Dict
 from haversine import haversine
+from utils.logger import logger
 
 
 class CoverageAnalyzer:
@@ -389,3 +392,161 @@ class CoverageAnalyzer:
         report.append("\n" + "=" * 80)
 
         return "\n".join(report)
+
+    def analyze_network(self) -> Dict[Tuple[str, str], Dict[str, List[Tuple]]]:
+        """
+        Run interference analysis for every antenna in the dataset.
+
+        This reuses analyze() for each unique (Site_Name, Cell_name) pair in
+        self.df, so classification logic is identical to single-antenna
+        analysis — this method only adds network-wide iteration.
+
+        Returns
+        -------
+        Dict[Tuple[str, str], Dict[str, List[Tuple]]]
+            Mapping of (tower_name, cell_name) -> that antenna's analysis_results
+            dict (same shape as self.analysis_results: directly_facing,
+            potential_overlap, no_overlap lists).
+        """
+        # Get unique antennas
+        unique_antennas = self.df[["Site_Name", "Cell_name"]].drop_duplicates()
+        total_antennas = len(unique_antennas)
+        
+        logger.info(f"Starting network-wide analysis for {total_antennas} antennas...")
+        
+        # Track timing
+        start_time = time.time()
+        
+        # Store results for each antenna
+        network_results = {}
+        
+        # Iterate over each unique antenna
+        for idx, row in unique_antennas.iterrows():
+            tower_name = row["Site_Name"]
+            cell_name = row["Cell_name"]
+            
+            # Run analysis for this antenna
+            self.analyze(tower_name, cell_name)
+            
+            # CRITICAL: Make a deep copy of analysis_results before the next
+            # analyze() call resets it. If we don't copy, all entries will
+            # end up pointing to the same dict (the final one).
+            network_results[(tower_name, cell_name)] = {
+                "directly_facing": copy.deepcopy(self.analysis_results["directly_facing"]),
+                "potential_overlap": copy.deepcopy(self.analysis_results["potential_overlap"]),
+                "no_overlap": copy.deepcopy(self.analysis_results["no_overlap"]),
+            }
+        
+        # Calculate elapsed time
+        elapsed_time = time.time() - start_time
+        
+        logger.info(
+            f"Network analysis complete: {total_antennas} antennas processed "
+            f"in {elapsed_time:.2f} seconds ({elapsed_time/total_antennas*1000:.1f} ms per antenna)"
+        )
+        
+        return network_results
+
+    def summarize_network_overlap(self, network_results: Dict[Tuple[str, str], Dict[str, List[Tuple]]]) -> Dict[str, int]:
+        """
+        Produce simple aggregate counts from a network_results dict returned by
+        analyze_network().
+
+        Parameters
+        ----------
+        network_results : Dict[Tuple[str, str], Dict[str, List[Tuple]]]
+            The dictionary returned by analyze_network(), mapping each
+            (tower_name, cell_name) to its analysis results.
+
+        Returns
+        -------
+        Dict[str, int]
+            {
+                "total_antennas_analyzed": int,
+                "antennas_with_directly_facing": int,   # count of antennas that have >=1 directly_facing entry
+                "antennas_with_potential_overlap": int, # count of antennas that have >=1 potential_overlap entry
+                "antennas_with_no_overlap_only": int,   # antennas with zero directly_facing and zero potential_overlap
+            }
+        """
+        total_antennas = len(network_results)
+        antennas_with_directly_facing = 0
+        antennas_with_potential_overlap = 0
+        antennas_with_no_overlap_only = 0
+        
+        for (tower_name, cell_name), results in network_results.items():
+            has_directly_facing = len(results["directly_facing"]) > 0
+            has_potential_overlap = len(results["potential_overlap"]) > 0
+            
+            if has_directly_facing:
+                antennas_with_directly_facing += 1
+            
+            if has_potential_overlap:
+                antennas_with_potential_overlap += 1
+            
+            # No overlap only if neither directly_facing nor potential_overlap
+            if not has_directly_facing and not has_potential_overlap:
+                antennas_with_no_overlap_only += 1
+        
+        return {
+            "total_antennas_analyzed": total_antennas,
+            "antennas_with_directly_facing": antennas_with_directly_facing,
+            "antennas_with_potential_overlap": antennas_with_potential_overlap,
+            "antennas_with_no_overlap_only": antennas_with_no_overlap_only,
+        }
+
+    def update_azimuth(self, tower_name: str, cell_name: str, new_azimuth: float) -> bool:
+        """
+        Update the azimuth of a specific antenna in-place in self.df, so that
+        subsequent analyze()/analyze_network() calls use the new value.
+
+        Parameters
+        ----------
+        tower_name : str
+            Name of the tower (Site_Name)
+        cell_name : str
+            Name of the cell/antenna (Cell_name)
+        new_azimuth : float
+            New azimuth value (0-360 degrees)
+
+        Returns
+        -------
+        bool
+            True if a matching row was found and updated, False if no antenna
+            matched tower_name/cell_name (nothing was changed).
+
+        Raises
+        ------
+        ValueError
+            If new_azimuth is not in the 0-360 range.
+        """
+        # Validate azimuth range (same style as analyze())
+        if not (0 <= new_azimuth <= 360):
+            raise ValueError(
+                f"Invalid azimuth: {new_azimuth}. "
+                f"Azimuth must be between 0 and 360 degrees."
+            )
+        
+        # Locate the row using boolean mask
+        mask = (self.df["Site_Name"] == tower_name) & (self.df["Cell_name"] == cell_name)
+        matching_rows = self.df[mask]
+        
+        # If no match found, log warning and return False
+        if matching_rows.empty:
+            logger.warning(
+                f"update_azimuth: no antenna found for {tower_name}/{cell_name}, ignoring update"
+            )
+            return False
+        
+        # Capture old azimuth value for logging
+        old_azimuth = matching_rows["Azimuth"].iloc[0]
+        
+        # Update the azimuth using .loc with the boolean mask
+        # Cast to float to avoid pandas FutureWarning about incompatible dtypes
+        self.df.loc[mask, "Azimuth"] = float(new_azimuth)
+        
+        # Log the update
+        logger.info(
+            f"Updated azimuth for {tower_name}/{cell_name}: {old_azimuth} -> {new_azimuth}"
+        )
+        
+        return True

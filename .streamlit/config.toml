@@ -1,0 +1,11 @@
+[theme]
+# Dark Mode Technical - NOC/Monitoring Aesthetic
+primaryColor = "#00D9FF"              # Bright cyan accent (signal/data flow)
+backgroundColor = "#0D1117"            # Dark charcoal (GitHub-dark inspired)
+secondaryBackgroundColor = "#161B22"  # Slightly lighter dark gray
+textColor = "#E6EDF3"                  # Soft white for eyes
+font = "Inter"                         # Modern, highly readable
+
+[server]
+headless = true
+enableXsrfProtection = true

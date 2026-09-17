@@ -11,44 +11,9 @@ Author: Internship Project - Tunisie Telecom
 
 import argparse
 import sys
-import pandas as pd
-from pathlib import Path
 from coverage_analyzer import CoverageAnalyzer
+from data_loader import load_data
 from utils.logger import logger
-
-
-def load_data(file_path: str) -> pd.DataFrame:
-    """
-    Load tower data from an Excel file.
-
-    Parameters
-    ----------
-    file_path : str
-        Path to the Excel file containing tower data
-
-    Returns
-    -------
-    pd.DataFrame
-        DataFrame with tower and antenna data
-
-    Raises
-    ------
-    FileNotFoundError
-        If the file does not exist
-    Exception
-        If the file cannot be read
-    """
-    file_path = Path(file_path)
-    if not file_path.exists():
-        raise FileNotFoundError(f"Excel file not found: {file_path}")
-
-    try:
-        df = pd.read_excel(file_path)
-        logger.info(f"Successfully loaded data from: {file_path}")
-        logger.info(f"Total rows: {len(df)}, Total towers: {df['Site_Name'].nunique()}")
-        return df
-    except Exception as e:
-        raise Exception(f"Error reading Excel file: {e}")
 
 
 def display_tower_info(analyzer: CoverageAnalyzer, tower_name: str) -> None:
@@ -93,18 +58,25 @@ def interactive_mode(analyzer: CoverageAnalyzer) -> None:
     analyzer : CoverageAnalyzer
         Initialized CoverageAnalyzer instance
     """
+    from report_generator import run_full_network_analysis, print_priority_recommendations, export_flagged_zones_csv
+    from realtime_monitor import RealtimeMonitor
+    
     print("\n" + "=" * 70)
     print("TRI-SECTOR ANTENNA COVERAGE ANALYZER - INTERACTIVE MODE")
     print("=" * 70)
+
+    monitor = None  # Track real-time monitor state
 
     while True:
         print("\nOptions:")
         print("  1. Analyze antenna coverage")
         print("  2. View tower information")
         print("  3. List all available towers")
-        print("  4. Exit")
+        print("  4. Run full network analysis (overlap + AI demand estimation)")
+        print("  5. Start real-time monitoring (MQTT)")
+        print("  6. Exit")
 
-        choice = input("\nSelect option (1-4): ").strip()
+        choice = input("\nSelect option (1-6): ").strip()
 
         if choice == "1":
             tower_name = input("Enter tower name (e.g., 'AMIRET_HOJJEJ'): ").strip()
@@ -152,6 +124,43 @@ def interactive_mode(analyzer: CoverageAnalyzer) -> None:
             print(f"{'='*70}\n")
 
         elif choice == "4":
+            # Run full network analysis
+            print("\nRunning full network analysis (this may take a moment)...")
+            result = run_full_network_analysis(analyzer)
+            
+            # Print priority recommendations first
+            print_priority_recommendations(result["flagged_zones"])
+            
+            # Then print the full summary
+            print(result["summary_text"])
+            
+            # Ask about CSV export
+            export_choice = input("\nWould you like to export flagged zones to CSV? (y/n): ").strip().lower()
+            if export_choice == 'y':
+                csv_filename = input("Enter filename [default: flagged_zones.csv]: ").strip()
+                if not csv_filename:
+                    csv_filename = "flagged_zones.csv"
+                export_flagged_zones_csv(result["flagged_zones"], csv_filename)
+                print(f"[OK] Exported to {csv_filename}")
+
+        elif choice == "5":
+            # Start real-time monitoring
+            if monitor is not None:
+                print("\n[WARN] Real-time monitoring is already running.")
+                print("It will continue listening in the background.\n")
+            else:
+                monitor = RealtimeMonitor(analyzer)
+                monitor.start(blocking=False)
+                print("\n[OK] Real-time monitoring started.")
+                print("Listening for MQTT orientation updates in the background...")
+                print("Live updates will be logged. You can continue using other menu options.\n")
+
+        elif choice == "6":
+            # Exit - stop monitor if running
+            if monitor is not None:
+                print("\nStopping real-time monitoring...")
+                monitor.stop()
+                logger.info("Real-time monitoring stopped")
             logger.info("Exiting analyzer. Thank you!")
             break
 
@@ -176,6 +185,9 @@ Examples:
 
   # Analyze specific antenna
   python main.py --data basesites.xlsx --tower AMIRET_HOJJEJ --cell Amiret_Hojjej_1
+
+  # Run full network analysis with CSV export
+  python main.py --data basesites.xlsx --network-analysis --export-csv flagged_zones.csv
         """,
     )
 
@@ -183,12 +195,23 @@ Examples:
         "--data",
         type=str,
         required=True,
-        help="Path to Excel file containing tower data",
+        help="Path to data file (Excel, CSV, or JSON) containing tower data",
     )
     parser.add_argument(
         "--tower", type=str, help="Tower name for analysis (requires --cell)"
     )
     parser.add_argument("--cell", type=str, help="Cell/antenna name for analysis")
+    parser.add_argument(
+        "--network-analysis",
+        action="store_true",
+        help="Run full network analysis (overlap + AI demand estimation) and print a summary report",
+    )
+    parser.add_argument(
+        "--export-csv",
+        type=str,
+        default=None,
+        help="Path to export flagged zones as CSV (use with --network-analysis)",
+    )
 
     args = parser.parse_args()
 
@@ -196,6 +219,16 @@ Examples:
         # Load data
         df = load_data(args.data)
         analyzer = CoverageAnalyzer(df)
+
+        # Run full network analysis if --network-analysis flag is set
+        if args.network_analysis:
+            from report_generator import run_full_network_analysis, print_priority_recommendations
+            
+            result = run_full_network_analysis(analyzer, csv_output_path=args.export_csv)
+            print_priority_recommendations(result["flagged_zones"])
+            print(result["summary_text"])
+            # Exit after network analysis (don't fall through to interactive mode)
+            return
 
         # Run in specific analysis mode if tower and cell provided
         if args.tower and args.cell:

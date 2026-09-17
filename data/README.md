@@ -2,7 +2,16 @@
 
 ## Overview
 
-This directory should contain the Excel file with tower and antenna data used by the Tri-Sector Antenna Coverage Optimizer. The tool expects a specific data format to properly analyze antenna coverage and interference patterns.
+This directory should contain the data file with tower and antenna information used by the Tri-Sector Antenna Coverage Optimizer. The tool supports multiple file formats (Excel, CSV, JSON) and expects a specific data structure to properly analyze antenna coverage and interference patterns.
+
+## Supported File Formats
+
+The tool accepts data in three formats:
+- **Excel**: `.xlsx` or `.xls` files
+- **CSV**: `.csv` files (comma-separated values)
+- **JSON**: `.json` files (list of records)
+
+All formats must contain the same required columns/fields.
 
 ## Excel File Format
 
@@ -12,7 +21,46 @@ Suggested: `basesites.xlsx` or similar
 ### Required Sheet Name
 - Sheet name should be the default first sheet in workbook
 
-### Column Specifications
+## CSV File Format
+
+### File Name
+Suggested: `basesites.csv` or similar
+
+### Format
+Standard comma-separated values with header row containing column names.
+
+## JSON File Format
+
+### File Name
+Suggested: `basesites.json` or similar
+
+### Format
+JSON array of objects, where each object represents one antenna/cell:
+
+```json
+[
+  {
+    "Site_Name": "AMIRET_HOJJEJ",
+    "Site_Code": "MON1321",
+    "Cell_name": "Amiret_Hojjej_1",
+    "LAT": 35.50301,
+    "LON": 10.814571,
+    "Azimuth": 90,
+    "type": "rurale"
+  },
+  {
+    "Site_Name": "AMIRET_HOJJEJ",
+    "Site_Code": "MON1321",
+    "Cell_name": "Amiret_Hojjej_2",
+    "LAT": 35.50301,
+    "LON": 10.814571,
+    "Azimuth": 210,
+    "type": "rurale"
+  }
+]
+```
+
+## Column Specifications (All Formats)
 
 | Column Name | Data Type | Required | Description | Example |
 |------------|-----------|----------|-------------|---------|
