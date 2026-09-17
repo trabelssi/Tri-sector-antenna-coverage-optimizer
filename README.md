@@ -1,5 +1,9 @@
 # Tri-Sector Antenna Coverage Optimizer
 
+<div align="center">
+  <img src="docs/images/logo-app.png" alt="App Logo" width="150"/>
+</div>
+
 **Automated network analysis tool for detecting antenna interference and optimizing telecommunications coverage using geographic overlap detection and AI-based demand estimation.**
 
 ---
@@ -8,7 +12,7 @@ Telecommunications networks with multiple tri-sector towers create complex cover
 
 Built as an internship project for telecommunications infrastructure analysis, this system combines geometric analysis (Haversine distance, azimuth-based classification) with machine learning (K-Means clustering for demand estimation) and real-time monitoring (MQTT) to provide a complete network analysis platform.
 
-![Application Home Page](docs/images/hero-home-ui.png)
+![Application Home Page](docs/images/home_page.png)
 
 ---
 
